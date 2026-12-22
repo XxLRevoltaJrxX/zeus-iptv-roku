@@ -13,14 +13,13 @@ M3U_URLS = [
     "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/CanaisBR02.m3u8",
     "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/CanaisBR03.m3u8",
     "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/CanaisBR04.m3u8",
-    "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/Filmes-Series.m3u8",
-    
+    # "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/Filmes-Series.m3u8",  # <- Essa costuma ter centenas de milhares de VODs
 ]
 
 OUTPUT_FILE = "lista_limpa.m3u"
-TIMEOUT = 8        # segundos por requisição
-MAX_WORKERS = 20   # canais testados ao mesmo tempo
-TENTATIVAS = 2     # evita descartar canal por falha momentânea
+TIMEOUT = 3        # segundos por requisição (mais ágil para curadoria)
+MAX_WORKERS = 40   # canais testados ao mesmo tempo
+TENTATIVAS = 1     # 1 na curadoria; pode subir para 2 na versão final do GitHub Actions
 HEADERS = {"User-Agent": "VLC/3.0.18"}
 
 
@@ -66,7 +65,6 @@ def stream_funciona(url, headers, nivel=0):
             return False
         texto = inicio.lstrip(b"\xef\xbb\xbf \r\n\t")
         if not texto.startswith(b"#EXTM3U"):
-            # página de erro em HTML/JSON não é vídeo
             tipo = resp.headers.get("Content-Type", "").lower()
             return not (texto.startswith((b"<", b"{")) or "text/html" in tipo)
         conteudo = (inicio + resp.read(1_000_000)).decode("utf-8", errors="ignore")
@@ -75,7 +73,6 @@ def stream_funciona(url, headers, nivel=0):
     itens = [l.strip() for l in conteudo.splitlines() if l.strip() and not l.startswith("#")]
     if not itens or nivel >= 3:
         return False
-    # playlist principal: primeira qualidade; playlist de mídia: segmento mais recente
     proximo = itens[0] if "#EXT-X-STREAM-INF" in conteudo else itens[-1]
     return stream_funciona(urljoin(base, proximo), headers, nivel + 1)
 
@@ -92,13 +89,11 @@ def testar_canal(canal):
 
 
 def extrair_nome(extinf):
-    # Texto depois da primeira vírgula que está fora das aspas
     achado = re.match(r'#EXTINF:[^,"]*(?:"[^"]*"[^,"]*)*,(.*)$', extinf)
     return achado.group(1).strip() if achado else extinf.split(",")[-1].strip()
 
 
 def chave_nome(extinf):
-    # "Canal X (720p) [Not 24/7]" e "canal x (1080p)" são o mesmo canal
     nome = re.sub(r"\(\d{3,4}[pi]\)|\[[^\]]*\]", "", extrair_nome(extinf))
     return " ".join(nome.lower().split())
 
@@ -118,7 +113,7 @@ def remover_duplicados(ativos):
             urls.add(url)
             nomes.add(nome)
             escolhidos.add(i)
-    return [c for i, c in enumerate(ativos) if i in escolhidos]  # ordem original
+    return [c for i, c in enumerate(ativos) if i in escolhidos]
 
 
 def main():
@@ -132,13 +127,23 @@ def main():
         except Exception as e:
             print(f"  -> Erro ao baixar lista: {e}")
 
-    # 1) Testa TODOS os canais, inclusive os repetidos
-    print(f"\nTestando {len(todos)} canais...")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        ativos = [c for c in executor.map(testar_canal, todos) if c]
-    print(f"Canais online: {len(ativos)}")
+    total = len(todos)
+    print(f"\nTestando {total} canais com {MAX_WORKERS} threads...")
 
-    # 2) Só depois remove os duplicados
+    ativos = []
+    concluidos = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        futuros = [executor.submit(testar_canal, c) for c in todos]
+        for f in concurrent.futures.as_completed(futuros):
+            concluidos += 1
+            res = f.result()
+            if res:
+                ativos.append(res)
+            if concluidos % 50 == 0 or concluidos == total:
+                print(f"  Progresso: [{concluidos}/{total}] | Online até agora: {len(ativos)}", end="\r")
+
+    print(f"\nCanais online: {len(ativos)}")
+
     finais = remover_duplicados(ativos)
     print(f"Duplicados removidos: {len(ativos) - len(finais)}")
 
