@@ -7,6 +7,7 @@ import re
 M3U_URLS = [
     "https://iptv-org.github.io/iptv/countries/br.m3u",
     "http://iptv.pedrofracassi.me/lista.m3u"
+    "https://gist.githubusercontent.com/sempreconceito/267043c96ac39ed5b1b9f3680b91974a/raw/f7cb4d3a34fb734cbec7a1c313822cd5aab72da9/CANAISJOABE.M3U"
     # "https://outro-link-aqui.m3u",
 ]
 
