@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+    <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+    <children>
+        <!-- Fundo geral -->
+        <Rectangle
+            width="1920"
+            height="1080"
+            color="0x0B0E14FF" />
+
+        <!-- Painel lateral esquerdo -->
+        <Rectangle
+            id="sidebarBg"
+            translation="[0, 0]"
+            width="540"
+            height="1080"
+            color="0x121620FF" />
+
+        <!-- Linha divisória -->
+        <Rectangle
+            id="sidebarDivider"
+            translation="[540, 0]"
+            width="2"
+            height="1080"
+            color="0x232A3BFF" />
+
+        <!-- Cabeçalho -->
+        <Label
+            id="appTitle"
+            translation="[40, 32]"
+            width="460"
+            text="ZEUS IPTV"
+            color="0x00A8E8FF"
+            font="font:LargeBoldSystemFont" />
+
+        <Label
+            id="statusLabel"
+            translation="[40, 88]"
+            width="460"
+            text="Carregando lista..."
+            color="0x94A3B8FF"
+            font="font:SmallSystemFont" />
+
+        <Rectangle
+            id="headerDivider"
+            translation="[40, 128]"
+            width="460"
+            height="2"
+            color="0x1E2536FF" />
+
+        <!-- Lista de canais (sem focusRow e com 11 linhas para caber inteira) -->
+        <LabelList
+            id="channelList"
+            translation="[24, 148]"
+            itemSize="[492, 62]"
+            numRows="11"
+            color="0xCBD5E1FF"
+            focusedColor="0x0B0E14FF"
+            textHorizAlign="left"
+            drawFocusFeedback="true"
+            focusBitmapBlendColor="0x00A8E8FF" />
+
+        <!-- Moldura de fundo do player -->
+        <Rectangle
+            id="videoFrame"
+            translation="[575, 130]"
+            width="1312"
+            height="738"
+            color="0x000000FF" />
+
+        <!-- Player de vídeo 16:9 -->
+        <Video
+            id="videoPlayer"
+            translation="[575, 130]"
+            width="1312"
+            height="738"
+            enableUI="false" />
+
+        <!-- Loading centralizado sobre o vídeo -->
+        <Rectangle
+            id="loadingBg"
+            translation="[1071, 464]"
+            width="320"
+            height="70"
+            color="0x0B0E14CC"
+            visible="false" />
+
+        <Label
+            id="loadingLabel"
+            translation="[1071, 464]"
+            width="320"
+            height="70"
+            text="Carregando..."
+            color="0x00A8E8FF"
+            font="font:MediumBoldSystemFont"
+            horizAlign="center"
+            vertAlign="center"
+            visible="false" />
+
+        <!-- Card inferior: Agora tocando -->
+        <Rectangle
+            id="nowPlayingBg"
+            translation="[24, 886]"
+            width="492"
+            height="140"
+            color="0x1E2536FF" />
+
+        <!-- Detalhe azul à esquerda do card -->
+        <Rectangle
+            id="nowPlayingAccent"
+            translation="[24, 886]"
+            width="6"
+            height="140"
+            color="0x00A8E8FF" />
+
+        <Label
+            id="nowPlayingTag"
+            translation="[52, 912]"
+            width="444"
+            text="ASSISTINDO AGORA"
+            color="0x00A8E8FF"
+            font="font:SmallBoldSystemFont" />
+
+        <Label
+            id="nowPlayingTitle"
+            translation="[52, 956]"
+            width="444"
+            text="Selecione um canal"
+            color="0xFFFFFFFF"
+            font="font:MediumBoldSystemFont" />
+
+        <!-- Rodapé -->
+        <Label
+            id="hintsLabel"
+            translation="[575, 912]"
+            width="1312"
+            text="OK: Assistir  •  Seta direita: Tela cheia  •  Cima/Baixo (tela cheia): Trocar canal"
+            color="0x94A3B8FF"
+            font="font:SmallSystemFont"
+            horizAlign="center" />
+        <Label id="hintsLabel2" translation="[575, 958]" width="1312" horizAlign="center" color="0x94A3B8FF" font="font:SmallSystemFont" text="Play/Pause: Favorito  •  *: Filtrar favoritos  •  Replay: Recarregar lista" />
+            <Group id="banner" translation="[60, 920]" visible="false">
+            <Rectangle width="900" height="100" color="0x121620E6" />
+            <Rectangle width="6" height="100" color="0x00A8E8FF" />
+            <Label id="bannerLabel" translation="[32, 0]" width="840" height="100" vertAlign="center" font="font:MediumBoldSystemFont" />
+        </Group>
+        <Timer id="bannerTimer" duration="3" />
+        </children>
+    </component>
