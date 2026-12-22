@@ -1,6 +1,6 @@
 sub init()
     ' Endereço da sua lista M3U
-    m.playlistUrl = "http://192.168.18.146:8000/lista_limpa.m3u"
+    m.playlistUrl = "https://raw.githubusercontent.com/XxLRevoltaJrxX/zeus-iptv-roku/refs/heads/main/lista_limpa.m3u"
 
     for each id in ["channelList", "videoPlayer", "statusLabel", "nowPlayingTag", "nowPlayingTitle", "loadingBg", "loadingLabel", "banner", "bannerLabel", "bannerTimer"]
         m[id] = m.top.findNode(id)
