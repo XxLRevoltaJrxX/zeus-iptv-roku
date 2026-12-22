@@ -85,3 +85,73 @@ def testar_canal(canal):
 def extrair_nome(extinf):
     achado = re.match(r'#EXTINF:[^,"]*(?:"[^"]*"[^,"]*)*,(.*)$', extinf)
     return achado.group(1).strip() if achado else extinf.split(",")[-1].strip()
+
+
+def chave_nome(extinf):
+    nome = re.sub(r"\(\d{3,4}[pi]\)|\[[^\]]*\]", "", extrair_nome(extinf))
+    return " ".join(nome.lower().split())
+
+
+def qualidade(canal):
+    achado = re.search(r"\((\d{3,4})[pi]\)", extrair_nome(canal[0]))
+    return int(achado.group(1)) if achado else 0
+
+
+def remover_duplicados(ativos):
+    """Recebe SÓ canais que passaram no teste; mantém o de maior qualidade."""
+    urls, nomes, escolhidos = set(), set(), set()
+    for i in sorted(range(len(ativos)), key=lambda i: -qualidade(ativos[i])):
+        extinf, _, url = ativos[i]
+        nome = chave_nome(extinf) or url
+        if url not in urls and nome not in nomes:
+            urls.add(url)
+            nomes.add(nome)
+            escolhidos.add(i)
+    return [c for i, c in enumerate(ativos) if i in escolhidos]
+
+
+def main():
+    todos = []
+    for url in M3U_URLS:
+        print(f"Baixando: {url}")
+        try:
+            canais = parse_m3u(baixar_lista(url))
+            print(f"  -> {len(canais)} canais encontrados.")
+            todos.extend(canais)
+        except Exception as e:
+            print(f"  -> Erro ao baixar lista: {e}")
+
+    total = len(todos)
+    print(f"\nTestando {total} canais com {MAX_WORKERS} threads...")
+
+    ativos = []
+    concluidos = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        futuros = [executor.submit(testar_canal, c) for c in todos]
+        for f in concurrent.futures.as_completed(futuros):
+            concluidos += 1
+            res = f.result()
+            if res:
+                ativos.append(res)
+            if concluidos % 50 == 0 or concluidos == total:
+                print(f"  Progresso: [{concluidos}/{total}] | Online até agora: {len(ativos)}", end="\r")
+
+    print(f"\nCanais online: {len(ativos)}")
+
+    finais = remover_duplicados(ativos)
+    finais.sort(key=lambda canal: chave_nome(canal[0]))
+    print(f"Duplicados removidos: {len(ativos) - len(finais)}")
+
+    if not finais:
+        print("Nenhum canal online. O arquivo anterior foi mantido.")
+        return
+
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        f.write("#EXTM3U\n")
+        for extinf, extras, url in finais:
+            f.write("\n".join([extinf, *extras, url]) + "\n")
+    print(f"Pronto! {len(finais)} canais salvos em ordem alfabética em: {OUTPUT_FILE}")
+
+
+if __name__ == "__main__":
+    main()
