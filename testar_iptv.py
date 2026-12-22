@@ -83,4 +83,5 @@ def testar_canal(canal):
 
 
 def extrair_nome(extinf):
-    achado = re.match(r'#EXTINF:[^,"]*(?
+    achado = re.match(r'#EXTINF:[^,"]*(?:"[^"]*"[^,"]*)*,(.*)$', extinf)
+    return achado.group(1).strip() if achado else extinf.split(",")[-1].strip()
