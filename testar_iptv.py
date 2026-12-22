@@ -6,14 +6,9 @@ from urllib.parse import urljoin
 # Adicione quantos links M3U quiser (uma vírgula depois de cada um!)
 M3U_URLS = [
     "https://iptv-org.github.io/iptv/countries/br.m3u",
-    "http://iptv.pedrofracassi.me/lista.m3u",
     "https://gist.githubusercontent.com/sempreconceito/267043c96ac39ed5b1b9f3680b91974a/raw/f7cb4d3a34fb734cbec7a1c313822cd5aab72da9/CANAISJOABE.M3U",
     "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/Canais.m3u8",
-    "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/CanaisBR01.m3u8",
-    "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/CanaisBR02.m3u8",
-    "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/CanaisBR03.m3u8",
-    "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/CanaisBR04.m3u8",
-    # "https://raw.githubusercontent.com/Ramys/Iptv-Brasil-2026/refs/heads/master/Filmes-Series.m3u8",  # <- Essa costuma ter centenas de milhares de VODs
+    # <- Essa costuma ter centenas de milhares de VODs
 ]
 
 OUTPUT_FILE = "lista_limpa.m3u"
