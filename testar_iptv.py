@@ -6,6 +6,7 @@ import re
 # Adicione quantos links M3U quiser aqui
 M3U_URLS = [
     "https://iptv-org.github.io/iptv/countries/br.m3u",
+    "http://iptv.pedrofracassi.me/lista.m3u"
     # "https://outro-link-aqui.m3u",
 ]
 
